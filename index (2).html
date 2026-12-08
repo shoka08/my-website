@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>のしめはないろ</title>
+<meta name="description" content="こじんの記事と雑記。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    min-height: 100%;
+    background-color: #e7f4f1;
+    background-image: linear-gradient(165deg, #e9f6ed 0%, #e5f3f1 45%, #e1eff8 100%);
+  }
+
+  /* 背景に木のシルエットを薄く敷く（空は透明。画面に固定してスクロールしても動かない） */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: url("images/bg.webp") center 45% / cover no-repeat;
+    opacity: 0.2;
+    pointer-events: none;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: transparent;
+    color: #222222;
+    font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Noto Serif JP", "BIZ UDPMincho", serif;
+    font-weight: 500;
+    line-height: 1.95;
+    letter-spacing: 0.04em;
+    line-break: strict;
+    overflow-wrap: anywhere;
+  }
+
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 72px 28px 96px;
+  }
+
+  a {
+    color: #222222;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+
+  a:visited {
+    color: #444f4d;
+  }
+
+  a:hover {
+    text-decoration: none;
+  }
+
+  /* ヘッダー */
+  .site-header {
+    margin-bottom: 64px;
+  }
+
+  .site-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    line-height: 1.6;
+  }
+
+  .site-title a,
+  .site-title a:visited {
+    color: #2b4b65; /* 熨斗目花色 */
+    text-decoration: none;
+  }
+
+  .site-nav {
+    margin-top: 28px;
+    font-size: 0.9375rem;
+  }
+
+  .site-nav ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-nav li {
+    display: inline;
+  }
+
+  .site-nav li + li::before {
+    content: " / ";
+    color: #5f6f6c;
+    padding: 0 0.15em;
+  }
+
+  /* 表示を切り替えるための見えないボタン（JavaScriptなし） */
+  .tab-switch {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ナビ：見た目はテキストリンク。カーソルを合わせたとき・開いている欄のときは文字のまわりを青く囲む */
+  .site-nav label {
+    display: inline-block;
+    padding: 0 0.45em;
+    border: 1px solid transparent;
+    line-height: 1.8;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+
+  .site-nav label:hover,
+  #tab-articles:checked ~ .wrap .site-nav label[for="tab-articles"],
+  #tab-drawings:checked ~ .wrap .site-nav label[for="tab-drawings"],
+  #tab-photos:checked ~ .wrap .site-nav label[for="tab-photos"] {
+    border-color: #2f6fae;
+    text-decoration: none;
+  }
+
+  /* キーボード（Tab・矢印キー）で選んでいるとき */
+  #tab-articles:focus-visible ~ .wrap .site-nav label[for="tab-articles"],
+  #tab-drawings:focus-visible ~ .wrap .site-nav label[for="tab-drawings"],
+  #tab-photos:focus-visible ~ .wrap .site-nav label[for="tab-photos"] {
+    outline: 1px dotted #2f6fae;
+    outline-offset: 3px;
+  }
+
+  .updated {
+    margin: 12px 0 0;
+    font-size: 0.8125rem;
+    color: #4f5a58;
+  }
+
+  /* セクション見出し */
+  .section-label {
+    margin: 0 0 40px;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    color: #4a5553;
+  }
+
+  /* 記事 */
+  .entry {
+    margin: 0;
+    scroll-margin-top: 32px;
+  }
+
+  /* 見出しは「20261202 タイトル」の一行。本文より少し大きめ */
+  .entry-title {
+    margin: 0 0 24px;
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.6;
+    letter-spacing: 0.04em;
+  }
+
+  .entry-title time {
+    margin-right: 0.5em;
+    letter-spacing: 0.02em;
+  }
+
+  /* 記事に画像を入れるとき（入れなくてもよい） */
+  .entry img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 0 24px;
+  }
+
+  .entry p {
+    margin: 0 0 1.4em;
+    text-align: justify;
+  }
+
+  .entry p:last-child {
+    margin-bottom: 0;
+  }
+
+  .to-top {
+    margin: 56px 0 0;
+    font-size: 0.875rem;
+  }
+
+  hr {
+    height: 0;
+    margin: 56px 0;
+    border: 0;
+    border-top: 1px solid #93b8b2;
+  }
+
+  /* 記事・絵・写真はそれぞれ独立して表示する
+     ふだんは「記事」だけを表示し、ナビで「絵」「写真」を押したときはその欄だけを表示する */
+  .gallery {
+    display: none;
+  }
+
+  #tab-drawings:checked ~ .wrap #drawings,
+  #tab-photos:checked ~ .wrap #photos {
+    display: block;
+  }
+
+  #tab-drawings:checked ~ .wrap #articles,
+  #tab-photos:checked ~ .wrap #articles {
+    display: none;
+  }
+
+  /* 左上の一覧は、開いている欄（記事・絵・写真）のものだけを表示する */
+  .archive-drawings,
+  .archive-photos,
+  #tab-drawings:checked ~ .corner .archive-articles,
+  #tab-photos:checked ~ .corner .archive-articles {
+    display: none;
+  }
+
+  #tab-drawings:checked ~ .corner .archive-drawings,
+  #tab-photos:checked ~ .corner .archive-photos {
+    display: block;
+  }
+
+  #articles {
+    scroll-margin-top: 32px;
+  }
+
+  .entry > a {
+    display: block;
+  }
+
+  /* フッター */
+  .site-footer p {
+    margin: 0 0 8px;
+  }
+
+  .site-footer {
+    margin-top: 96px;
+    font-size: 0.8125rem;
+    color: #4f5a58;
+  }
+
+  /* ページ左上の端（本文の列の外） */
+  .corner {
+    padding: 32px 32px 0;
+    font-size: 0.8125rem;
+    color: #4f5a58;
+    text-align: left;
+  }
+
+  /* 画面が広いときは、本文の列に重ならないよう左上の端に浮かせる */
+  @media (min-width: 1100px) {
+    .corner {
+      position: absolute;
+      top: 32px;
+      left: 32px;
+      width: 200px;
+      padding: 0;
+    }
+  }
+
+  /* 過去の記事 */
+  .archive {
+    margin-bottom: 32px;
+    text-align: left;
+  }
+
+  /* 記事が増えたら、この高さを超えた分は欄の中でスクロールする */
+  .archive-list {
+    max-height: 60vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* 最初は新しい4件だけ表示し、5件目から先は「それ以前の記事」を押すと開く */
+  .archive-toggle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .archive-items li:nth-child(n+5) {
+    display: none;
+  }
+
+  .archive-toggle:checked ~ .archive-items li {
+    display: block;
+  }
+
+  .archive-more {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 0.8125rem;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+
+  .archive-more:hover {
+    text-decoration: none;
+  }
+
+  .archive-toggle:focus-visible ~ .archive-more {
+    outline: 1px dotted #2f6fae;
+    outline-offset: 3px;
+  }
+
+  .archive-more .less,
+  .archive-toggle:checked ~ .archive-more .more {
+    display: none;
+  }
+
+  .archive-toggle:checked ~ .archive-more .less {
+    display: inline;
+  }
+
+  /* 記事が4件以下のときは「それ以前の記事」を出さない */
+  .archive-items:not(:has(li:nth-child(5))) ~ .archive-more {
+    display: none;
+  }
+
+  .archive ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .archive li {
+    margin: 0 0 4px;
+    font-size: 0.875rem;
+    line-height: 1.7;
+  }
+
+  .archive time {
+    color: #4a5553;
+  }
+
+  /* リンク欄 */
+  .links {
+    margin-bottom: 32px;
+    text-align: left;
+  }
+
+  .links-label {
+    margin: 0 0 8px;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    color: #4a5553;
+  }
+
+  .links ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .links li {
+    margin: 0 0 4px;
+    font-size: 0.875rem;
+  }
+
+  /* スマホ */
+  @media (max-width: 600px) {
+    html {
+      font-size: 15px;
+    }
+
+    .wrap {
+      padding: 48px 24px 72px;
+    }
+
+    .site-header {
+      margin-bottom: 48px;
+    }
+
+    .site-title {
+      font-size: 1.375rem;
+    }
+
+    .entry-title {
+      font-size: 1.25rem;
+    }
+
+    hr {
+      margin: 44px 0;
+    }
+
+
+    .site-footer {
+      margin-top: 72px;
+    }
+
+    .corner {
+      padding: 24px 24px 0;
+    }
+
+    .archive-list {
+      max-height: 40vh;
+    }
+  }
+</style>
+</head>
+<body id="top">
+<!-- 記事・絵・写真の表示切り替え用（画面には出ません） -->
+<input class="tab-switch" type="radio" name="tab" id="tab-articles" checked aria-label="記事">
+<input class="tab-switch" type="radio" name="tab" id="tab-drawings" aria-label="絵">
+<input class="tab-switch" type="radio" name="tab" id="tab-photos" aria-label="写真">
+
+<aside class="corner" aria-label="一覧とリンク">
+  <nav class="archive archive-articles" aria-labelledby="archive-articles-label">
+    <h2 class="links-label" id="archive-articles-label">過去の記事</h2>
+    <div class="archive-list">
+      <input class="archive-toggle" type="checkbox" id="archive-more-articles" aria-label="それ以前の記事を表示する">
+      <ul class="archive-items">
+        <!--
+          ■ 記事を足したら、ここにも1行足します。いくらでも足せます。
+          ・このコメントのすぐ下（いちばん上）に、<li> の行を1行足すだけです。新しいものほど上に来ます。
+          ・表示は「20261202 タイトル」の日付と見出しだけです。
+          ・最初は新しい4件だけが表示され、5件目からは「それ以前の記事」を押すと開きます（自動で切り替わります）。
+          ・href="#a20261202" は、記事の id と同じにします。
+
+        <li><a href="#a20261202"><time datetime="2026-12-02">20261202</time> タイトル</a></li>
+        -->
+      </ul>
+      <label class="archive-more" for="archive-more-articles"><span class="more">それ以前の記事</span><span class="less">閉じる</span></label>
+    </div>
+  </nav>
+
+  <nav class="archive archive-drawings" aria-labelledby="archive-drawings-label">
+    <h2 class="links-label" id="archive-drawings-label">過去の絵</h2>
+    <div class="archive-list">
+      <input class="archive-toggle" type="checkbox" id="archive-more-drawings" aria-label="それ以前の絵を表示する">
+      <ul class="archive-items">
+        <!--
+          ■ 絵を足したら、ここにも1行足します。いくらでも足せます。
+          ・このコメントのすぐ下（いちばん上）に、<li> の行を1行足すだけです。新しいものほど上に来ます。
+          ・表示は「20261202 タイトル」の日付と見出しだけです。
+          ・最初は新しい4件だけが表示され、5件目からは「それ以前の絵」を押すと開きます（自動で切り替わります）。
+          ・href="#d20261202" は、絵の id と同じにします。
+
+        <li><a href="#d20261202"><time datetime="2026-12-02">20261202</time> タイトル</a></li>
+        -->
+      </ul>
+      <label class="archive-more" for="archive-more-drawings"><span class="more">それ以前の絵</span><span class="less">閉じる</span></label>
+    </div>
+  </nav>
+
+  <nav class="archive archive-photos" aria-labelledby="archive-photos-label">
+    <h2 class="links-label" id="archive-photos-label">過去の写真</h2>
+    <div class="archive-list">
+      <input class="archive-toggle" type="checkbox" id="archive-more-photos" aria-label="それ以前の写真を表示する">
+      <ul class="archive-items">
+        <!--
+          ■ 写真を足したら、ここにも1行足します。いくらでも足せます。
+          ・このコメントのすぐ下（いちばん上）に、<li> の行を1行足すだけです。新しいものほど上に来ます。
+          ・表示は「20261202 タイトル」の日付と見出しだけです。
+          ・最初は新しい4件だけが表示され、5件目からは「それ以前の写真」を押すと開きます（自動で切り替わります）。
+          ・href="#p20261202" は、写真の id と同じにします。
+
+        <li><a href="#p20261202"><time datetime="2026-12-02">20261202</time> タイトル</a></li>
+        -->
+      </ul>
+      <label class="archive-more" for="archive-more-photos"><span class="more">それ以前の写真</span><span class="less">閉じる</span></label>
+    </div>
+  </nav>
+
+  <nav class="links" aria-labelledby="links-label">
+    <h2 class="links-label" id="links-label">リンク</h2>
+    <ul>
+      <li><a href="https://www.youtube.com/@kozin08sr" rel="noopener">YouTube</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<div class="wrap">
+
+  <header class="site-header">
+    <h1 class="site-title"><a href="./">のしめはないろ</a></h1>
+    <nav class="site-nav" aria-label="サイト内">
+      <ul>
+        <li><label for="tab-articles">記事</label></li>
+        <li><label for="tab-drawings">絵</label></li>
+        <li><label for="tab-photos">写真</label></li>
+      </ul>
+    </nav>
+    <p class="updated">最終更新　2026.11.29</p>
+  </header>
+
+  <main>
+    <!-- 画面では、ナビで選んだ記事・絵・写真のどれか1つだけが表示されます。 -->
+    <section id="drawings" class="gallery" aria-labelledby="drawings-label">
+      <h2 class="section-label" id="drawings-label">絵</h2>
+
+      <!--
+        ■ 絵を足すとき
+        記事と同じく、すべてこの1ページに縦に並び、新しいものほど上に来ます。
+
+        1. 画像ファイルを drawings フォルダに置きます（例: drawings/20261202.png）。
+        2. 下の形をコピーして、このコメントのすぐ下（いちばん上）に貼ります。
+        3. 見出しは「20261202 タイトル」の一行です。日付を datetime="2026-12-02" と 20261202 の2か所に入れます。
+        4. id="d20261202" は目印です。「d + 年月日」にしてください（同じ日の2枚目は d20261202-2）。
+        5. 画像を押すと、大きいサイズで開きます。ひとことの <p> は、いらなければ消します。
+        6. あいだに <hr> を入れます。
+        7. 左上の一覧のいちばん上にも1行足します（そちらのコメントを参照）。
+
+      <article class="entry" id="d20261202">
+        <h3 class="entry-title"><time datetime="2026-12-02">20261202</time>タイトル</h3>
+        <a href="drawings/20261202.png"><img src="drawings/20261202.png" alt="" loading="lazy"></a>
+        <p>ひとこと。</p>
+      </article>
+
+      <hr>
+      -->
+
+      <p class="to-top"><a href="#top">上へ戻る</a></p>
+    </section>
+
+    <section id="photos" class="gallery" aria-labelledby="photos-label">
+      <h2 class="section-label" id="photos-label">写真</h2>
+
+      <!--
+        ■ 写真を足すとき
+        記事と同じく、すべてこの1ページに縦に並び、新しいものほど上に来ます。
+
+        1. 画像ファイルを photos フォルダに置きます（例: photos/20261202.png）。
+        2. 下の形をコピーして、このコメントのすぐ下（いちばん上）に貼ります。
+        3. 見出しは「20261202 タイトル」の一行です。日付を datetime="2026-12-02" と 20261202 の2か所に入れます。
+        4. id="p20261202" は目印です。「p + 年月日」にしてください（同じ日の2枚目は p20261202-2）。
+        5. 画像を押すと、大きいサイズで開きます。ひとことの <p> は、いらなければ消します。
+        6. あいだに <hr> を入れます。
+        7. 左上の一覧のいちばん上にも1行足します（そちらのコメントを参照）。
+
+      <article class="entry" id="p20261202">
+        <h3 class="entry-title"><time datetime="2026-12-02">20261202</time>タイトル</h3>
+        <a href="photos/20261202.png"><img src="photos/20261202.png" alt="" loading="lazy"></a>
+        <p>ひとこと。</p>
+      </article>
+
+      <hr>
+      -->
+
+      <p class="to-top"><a href="#top">上へ戻る</a></p>
+    </section>
+
+    <section id="articles" aria-labelledby="articles-label">
+      <h2 class="section-label" id="articles-label">記事</h2>
+
+      <!--
+        ■ 記事を書くとき
+        記事はすべてこの1ページに縦に並びます。新しい記事ほど上に来て、
+        下へスクロールすると昔の記事をさかのぼれます。別のページは作りません。
+
+        1. 下の形をコピーして、このコメントのすぐ下（いちばん上）に貼ります。
+        2. 見出しは「20261202 タイトル」の一行です。書いた日付を2か所に入れます。
+           datetime="2026-12-02" … 年-月-日（半角ハイフン区切り、画面には出ません）
+           20261202             … 画面に表示される日付（年月日8桁）
+        3. id="a20261202" は記事ごとの目印です。「a + 年月日」にしてください。
+           同じ日に2本目を書いたときは a20261202-2 のように末尾に番号をつけます。
+        4. 画像を入れるときは images フォルダに置き、<img> の行を残します。
+           入れないときは <img> の行を消します。
+        5. 本文は <p> で段落ごとに区切ります。段落の中で改行したいところには <br> を入れます。
+        6. 記事と記事のあいだに <hr> を入れます。
+        7. 左上の「過去の記事」のいちばん上にも1行足します（そちらのコメントを参照）。
+
+      <article class="entry" id="a20261202">
+        <h3 class="entry-title"><time datetime="2026-12-02">20261202</time>タイトル</h3>
+        <img src="images/20261202.png" alt="" loading="lazy">
+        <p>本文。</p>
+      </article>
+
+      <hr>
+      -->
+      <p class="to-top"><a href="#top">上へ戻る</a></p>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p class="contact">メール　shoka08sr [at] gmail.com</p>
+    <p>&copy; 2026 こじん / のしめはないろ</p>
+  </footer>
+
+</div>
+</body>
+</html>
